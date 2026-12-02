@@ -3,8 +3,6 @@ import { Buffer } from 'node:buffer'
 import * as fs from 'node:fs'
 import * as os from 'node:os'
 import * as path from 'node:path'
-import { Readable } from 'node:stream'
-import { createGunzip } from 'node:zlib'
 import { extract as tarExtract } from 'tar'
 
 const relativePathRegex = /\\/g
@@ -13,24 +11,11 @@ const relativePathRegex = /\\/g
  * Decompress a tar or tar.gz buffer.
  * Uses node-tar to extract into a temporary directory, then reads results.
  */
-export async function decompressTar(buffer: Buffer, isGzipped: boolean): Promise<DecompressedFile[]> {
+export async function decompressTar(buffer: Buffer): Promise<DecompressedFile[]> {
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'uvdc-'))
 
   try {
-    await new Promise<void>((resolve, reject) => {
-      const stream = Readable.from(buffer)
-      const extractStream = tarExtract({ cwd: tempDir, strip: 0 })
-
-      let pipeline: NodeJS.ReadableStream = stream
-      if (isGzipped) {
-        pipeline = stream.pipe(createGunzip())
-      }
-
-      pipeline
-        .pipe(extractStream)
-        .on('finish', resolve)
-        .on('error', reject)
-    })
+    await tarExtract({ cwd: tempDir, strip: 0, input: buffer })
 
     return readDirectory(tempDir, tempDir)
   }

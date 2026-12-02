@@ -60,6 +60,14 @@ describe('decompress', () => {
     assert.strictEqual(file.data.toString(), 'this is a test\n')
   })
 
+  it('extract single file from tar', async () => {
+    const buffer = await getBufferFromFixtureFile('single-file.tar')
+    const result = await decompress(buffer)
+    const file = result.find(file => file.type === 'file' && file.path === 'test.txt')
+    assert.ok(file)
+    assert.strictEqual(file.data.toString(), 'this is a test\n')
+  })
+
   it('extract single file from zip', async () => {
     const buffer = await getBufferFromFixtureFile('single-file.zip')
     const result = await decompress(buffer)

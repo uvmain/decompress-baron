@@ -110,10 +110,10 @@ export async function decompress(input: Buffer | string, options?: DecompressOpt
     files = await decompressZip(buffer)
   }
   else if (type === 'tar') {
-    files = await decompressTar(buffer, false)
+    files = await decompressTar(buffer)
   }
   else if (await isGzippedTar(buffer)) {
-    files = await decompressTar(buffer, true)
+    files = await decompressTar(buffer)
   }
   else {
     files = await decompressGzip(buffer)
